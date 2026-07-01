@@ -131,4 +131,4 @@ transcriptionvideo/
 
 ## Licenza
 
-MIT - Software libero, usa/modifica/distribuisci come preferisci.
+MIT - Software libero, usa/modifica/distribuisci come preferisci.# VideoToTextAI

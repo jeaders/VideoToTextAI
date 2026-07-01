@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Transcriber - Trascrivi qualsiasi video</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="bg-gradient"></div>
+
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                    <line x1="8" y1="23" x2="16" y2="23"/>
+                </svg>
+                <h1>Video<span>Transcriber</span></h1>
+            </div>
+            <button class="history-btn" id="historyBtn" title="Storico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span>Storico</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+
+            <!-- Hero -->
+            <section class="hero">
+                <h2 class="hero-title">Trascrivi qualsiasi video in testo</h2>
+                <p class="hero-subtitle">
+                    Incolla un link da YouTube, TikTok, Twitter/X, Instagram, Facebook e 1000+ altre piattaforme.
+                    100% gratuito, nessuna registrazione richiesta.
+                </p>
+            </section>
+
+            <!-- Input form -->
+            <section class="card input-card">
+                <div class="auth-banner" id="authBanner" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3);">
+                    <div class="auth-info">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--success);">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 10 16 14"/>
+                        </svg>
+                        <div>
+                            <strong id="cookiesBannerText">Pronti per TikTok/YouTube (cookies da Chrome)!</strong>
+                            <a href="#" id="showCookiesHelp">Come funziona?</a>
+                            · <a href="#" id="showDiagnose">Diagnostica</a>
+                            · <a href="#" id="showTest">Testa yt-dlp</a>
+                        </div>
+                    </div>
+                    <span class="cookies-status" id="cookiesStatus" style="color:var(--success); font-weight:500;">✓ Chrome</span>
+                </div>
+
+                <!-- Tabs -->
+                <div class="tabs" style="margin-bottom: 20px;">
+                    <button class="tab-btn active" data-tab="url">URL Video</button>
+                    <button class="tab-btn" data-tab="upload">Carica File</button>
+                </div>
+
+                <form id="transcribeForm">
+                    <!-- URL tab content -->
+                    <div class="tab-content active" id="tab-url">
+                        <div class="input-group">
+                            <label for="urlInput" class="label">URL Video</label>
+                            <div class="input-wrapper">
+                                <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                                </svg>
+                                <input type="url" id="urlInput" name="url"
+                                       placeholder="https://www.youtube.com/watch?v=...">
+                            </div>
+                            <div class="example-urls">
+                                <span>Esempi:</span>
+                                <button type="button" class="example-chip" data-url="https://www.youtube.com/watch?v=dQw4w9WgXcQ">YouTube</button>
+                                <button type="button" class="example-chip" data-url="https://www.tiktok.com/@scottgustafson/video/7136959004205578501">TikTok</button>
+                                <button type="button" class="example-chip" data-url="https://twitter.com/elonmusk/status/1557192999587631104">Twitter/X</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload tab content -->
+                    <div class="tab-content" id="tab-upload">
+                        <div class="input-group">
+                            <label for="fileInput" class="label">File Video/Audio</label>
+                            <div class="upload-zone" id="uploadZone">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                                <p>Trascina qui un file</p>
+                                <p class="upload-hint">oppure clicca per selezionare</p>
+                                <input type="file" id="fileInput" name="file" accept="video/*,audio/*" style="display: none;">
+                                <div class="file-info hidden" id="fileInfo">
+                                    <span id="fileName"></span>
+                                    <span id="fileSize"></span>
+                                    <button type="button" class="btn-icon" id="clearFileBtn" style="margin-left:8px;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <line x1="18" y1="6" x2="6" y2="18"/>
+                                            <line x1="6" y1="6" x2="18" y2="18"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="options-grid">
+                        <div class="input-group">
+                            <label for="modelSelect" class="label">Modello Whisper</label>
+                            <select id="modelSelect" class="select">
+                                <option value="tiny">Tiny - Veloce (~75 MB)</option>
+                                <option value="base" selected>Base - Bilanciato (~150 MB)</option>
+                                <option value="small">Small - Buono (~500 MB)</option>
+                                <option value="medium">Medium - Ottimo (~1.5 GB)</option>
+                                <option value="large-v3">Large-v3 - Massimo (~3 GB)</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="languageSelect" class="label">Lingua</label>
+                            <select id="languageSelect" class="select">
+                                <option value="auto">Auto-detect</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="submitBtn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                        <span>Trascrivi</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Progress -->
+            <section class="card progress-card hidden" id="progressCard">
+                <div class="progress-header">
+                    <div class="progress-title" id="progressTitle">Elaborazione in corso...</div>
+                    <div class="progress-percent" id="progressPercent">0%</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-message" id="progressMessage">In coda...</div>
+                <div class="spinner" id="spinner"></div>
+            </section>
+
+            <!-- Risultato -->
+            <section class="card result-card hidden" id="resultCard">
+                <div class="result-header">
+                    <div class="result-meta">
+                        <h3 id="resultTitle">Trascrizione</h3>
+                        <div class="result-info">
+                            <span class="badge" id="resultLang">Lingua: -</span>
+                            <span class="badge" id="resultDuration">Durata: -</span>
+                            <span class="badge" id="resultWords">Parole: -</span>
+                        </div>
+                    </div>
+                    <div class="result-actions-top">
+                        <button class="btn-icon" id="copyBtn" title="Copia testo">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                            </svg>
+                            Copia
+                        </button>
+                        <button class="btn-icon" id="searchBtn" title="Cerca nel testo">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"/>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            </svg>
+                            Cerca
+                        </button>
+                    </div>
+                </div>
+
+                <div class="result-tabs">
+                    <button class="tab active" data-tab="text">Testo</button>
+                    <button class="tab" data-tab="segments">Timestamp</button>
+                    <button class="tab" data-tab="summary">Riassunto</button>
+                    <button class="tab" data-tab="translate">Traduci</button>
+                    <button class="tab" data-tab="download">Download</button>
+                </div>
+
+                <!-- Tab: Testo -->
+                <div class="tab-content active" data-tab="text">
+                    <div class="search-bar hidden" id="searchBar">
+                        <input type="text" id="searchInput" placeholder="Cerca nel testo...">
+                        <span class="search-count" id="searchCount"></span>
+                    </div>
+                    <textarea class="transcript-box" id="transcriptBox" style="resize: vertical; min-height: 300px;"></textarea>
+                    <div style="margin-top: 12px; display: flex; gap: 8px;">
+                        <button class="btn-secondary" id="saveEditedBtn" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M19 21H5a2 2 0 01-2-2V7a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+                                <polyline points="17,21 17,13 7,13 7,21"/>
+                                <polyline points="7,3 7,8 15,8"/>
+                            </svg>
+                            Salva modifiche
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab: Segmenti con timestamp -->
+                <div class="tab-content" data-tab="segments">
+                    <div class="segments-list" id="segmentsList"></div>
+                </div>
+
+                <!-- Tab: Riassunto -->
+                <div class="tab-content" data-tab="summary">
+                    <div class="summary-actions">
+                        <label for="summarySentences">Frasi nel riassunto:
+                            <input type="number" id="summarySentences" value="5" min="1" max="20">
+                        </label>
+                        <button class="btn-secondary" id="generateSummaryBtn">Genera riassunto</button>
+                    </div>
+                    <div class="summary-box hidden" id="summaryBox">
+                        <h4>Riassunto</h4>
+                        <p id="summaryText"></p>
+                        <h4>Parole chiave</h4>
+                        <div class="keywords" id="keywordsList"></div>
+                    </div>
+                </div>
+
+                <!-- Tab: Traduzione -->
+                <div class="tab-content" data-tab="translate">
+                    <div class="translate-controls">
+                        <label for="translateTarget">Traduci in:</label>
+                        <select id="translateTarget">
+                            <option value="en">Inglese</option>
+                            <option value="it" selected>Italiano</option>
+                            <option value="es">Spagnolo</option>
+                            <option value="fr">Francese</option>
+                            <option value="de">Tedesco</option>
+                            <option value="pt">Portoghese</option>
+                            <option value="ru">Russo</option>
+                            <option value="ja">Giapponese</option>
+                            <option value="zh">Cinese</option>
+                            <option value="ko">Coreano</option>
+                            <option value="ar">Arabo</option>
+                        </select>
+                        <button class="btn-secondary" id="translateBtn">Traduci</button>
+                    </div>
+                    <div class="translate-result hidden" id="translateResult">
+                        <h4>Traduzione</h4>
+                        <p id="translateText"></p>
+                        <button class="btn-icon" id="copyTranslationBtn">Copia traduzione</button>
+                    </div>
+                </div>
+
+                <!-- Tab: Download -->
+                <div class="tab-content" data-tab="download">
+                    <div class="download-options">
+                        <h4 style="margin-bottom: 12px;">Esporta trascrizione</h4>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;">
+                            <button class="btn-secondary download-btn" data-fmt="txt" style="text-align: left; padding: 16px;">
+                                <strong>TXT</strong><br><small>Testo semplice</small>
+                            </button>
+                            <button class="btn-secondary download-btn" data-fmt="txt-timestamps" style="text-align: left; padding: 16px;">
+                                <strong>TXT con timestamp</strong><br><small>Testo con orari</small>
+                            </button>
+                            <button class="btn-secondary download-btn" data-fmt="srt" style="text-align: left; padding: 16px;">
+                                <strong>SRT</strong><br><small>Sottotitoli (SubRip)</small>
+                            </button>
+                            <button class="btn-secondary download-btn" data-fmt="vtt" style="text-align: left; padding: 16px;">
+                                <strong>VTT</strong><br><small>Sottotitoli Web</small>
+                            </button>
+                            <button class="btn-secondary download-btn" data-fmt="docx" style="text-align: left; padding: 16px;">
+                                <strong>DOCX</strong><br><small>Word</small>
+                            </button>
+                            <button class="btn-secondary download-btn" data-fmt="pdf" style="text-align: left; padding: 16px;">
+                                <strong>PDF</strong><br><small>Documento</small>
+                            </button>
+                            <button class="btn-secondary download-btn" data-fmt="json" style="text-align: left; padding: 16px;">
+                                <strong>JSON</strong><br><small>Dati completi</small>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Storico (modal) -->
+            <div class="modal hidden" id="historyModal">
+                <div class="modal-overlay"></div>
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Storico trascrizioni</h3>
+                        <button class="btn-close" id="closeHistory">&times;</button>
+                    </div>
+                    <div class="modal-body" id="historyList">
+                        <p class="empty-state">Nessuna trascrizione salvata.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help cookies modal -->
+            <div class="modal hidden" id="helpModal">
+                <div class="modal-overlay"></div>
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Come funziona l'autenticazione?</h3>
+                        <button class="btn-close" id="closeHelp">&times;</button>
+                    </div>
+                    <div class="modal-body help-content">
+                        <p>Alcune piattaforme (soprattutto <strong>TikTok</strong> e video privati YouTube) richiedono autenticazione.</p>
+
+                        <h4>✅ Metodo consigliato (usato attualmente)</h4>
+                        <p>Stiamo usando automaticamente i tuoi cookies da Google Chrome, grazie a <code>yt-dlp --cookies-from-browser chrome</code>.</p>
+                        <ol>
+                            <li>Assicurati di aver fatto <strong>login su TikTok</strong> (o YouTube) in Google Chrome</li>
+                            <li>Assicurati che Chrome sia chiuso? No, basta che sia stato aperto almeno una volta dopo l'ultimo login!</li>
+                            <li>Finito! I cookies vengono presi direttamente dal tuo Chrome!</li>
+                        </ol>
+
+                        <h4>Se non funziona... Prova con cookies.txt</h4>
+                        <ol>
+                            <li>Installa l'estensione <strong>"Get cookies.txt LOCALLY"</strong> (Chrome/Firefox)</li>
+                            <li>Accedi a TikTok (o YouTube) nel browser</li>
+                            <li>Clicca l'icona dell'estensione → <strong>Export</strong> → formato <strong>Netscape</strong></li>
+                            <li>Salva come <code>cookies.txt</code></li>
+                            <li>Metti il file nella cartella del progetto!</li>
+                        </ol>
+
+                        <h4>Privacy</h4>
+                        <p>I cookies restano solo sul tuo computer e vengono usati <strong>solo</strong> per scaricare i video. Non vengono condivisi con nessuno!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagnostica modal -->
+            <div class="modal hidden" id="diagnoseModal">
+                <div class="modal-overlay"></div>
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Diagnostica downloader</h3>
+                        <button class="btn-close" id="closeDiagnose">&times;</button>
+                    </div>
+                    <div class="modal-body help-content">
+                        <p>Stato del sistema di download. Se qualcosa è in errore, controlla che:</p>
+                        <ul style="margin: 10px 0 10px 20px;">
+                            <li><code>yt-dlp</code> sia aggiornato</li>
+                            <li><code>ffmpeg</code> sia installato</li>
+                            <li>I cookies siano validi e non scaduti</li>
+                        </ul>
+                        <div id="diagnoseContent">
+                            <p class="empty-state">Caricamento...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test yt-dlp modal -->
+            <div class="modal hidden" id="testModal">
+                <div class="modal-overlay"></div>
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Testa yt-dlp direttamente</h3>
+                        <button class="btn-close" id="closeTest">&times;</button>
+                    </div>
+                    <div class="modal-body help-content">
+                        <p>Incolla un URL TikTok o YouTube e clicca "Esegui Test". Questo usa <strong>esattamente /usr/bin/yt-dlp</strong>, che hai già visto funziona!</p>
+                        <div style="display:flex; gap:8px; margin:12px 0;">
+                            <input type="text" id="testUrlInput" placeholder="URL TikTok/YouTube" style="flex:1; padding:8px; border-radius:4px; border:1px solid var(--border); background:var(--bg-elevated); color:var(--text); font-size:14px;">
+                            <button class="btn-primary" id="runTestBtn">Esegui Test</button>
+                        </div>
+                        <div id="testContent" style="margin-top:16px; padding:12px; background:var(--bg-elevated); border-radius:8px; font-family:monospace; font-size:12px; max-height:400px; overflow:auto;">
+                            <p class="empty-state">Nessun test eseguito</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>Video Transcriber · Powered by yt-dlp + OpenAI Whisper · 100% gratuito e open source</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

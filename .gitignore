@@ -1,0 +1,28 @@
+# File generati
+downloads/
+audio/
+transcripts/
+__pycache__/
+*.pyc
+*.pyo
+
+# Ambiente virtuale
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Log
+*.logtranscripts/
+audio/
+downloads/
+uploads/
+venv/
